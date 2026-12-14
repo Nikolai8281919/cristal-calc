@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Калькулятор уборки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday working tool, calm and trustworthy — a cleaning company's price estimator
+   IDEA  a clear water-fresh order sheet: pick the work, watch the price add up live
+   PICTURE  the calculator itself at the top of the screen, complete, with a sticky running total
+   COLOUR  soft near-white ground, deep teal ink, one bright cristal-cyan accent
+   TYPE  Manrope — friendly geometric sans, four weights
+   LAYOUT  one column of grouped cards; on phone a sticky total bar with the order button */
+
+:root{
+  --bg:#eef9fb;
+  --card:#ffffff;
+  --ink:#0d2a31;
+  --muted:#5a7b82;
+  --line:#dceef1;
+  --cyan:#13c2d4;
+  --cyan-deep:#0a9fb0;
+  --cyan-soft:#e3f8fb;
+  --shadow:0 6px 24px rgba(13,42,49,.08);
+}
+:root:not([data-theme="light"]) .x{}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#071a1e; --card:#0e2a30; --ink:#eafbfd; --muted:#9fc3ca;
+    --line:#1c3b42; --cyan:#2ad4e6; --cyan-deep:#17b7c8; --cyan-soft:#113138;
+    --shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#071a1e; --card:#0e2a30; --ink:#eafbfd; --muted:#9fc3ca;
+  --line:#1c3b42; --cyan:#2ad4e6; --cyan-deep:#17b7c8; --cyan-soft:#113138;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:22px max(5vw,16px) 140px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--cyan-deep));flex:none;display:grid;place-items:center}
+.logo svg{width:24px;height:24px}
+.brand{font-weight:800;letter-spacing:.02em;font-size:15px}
+.brand span{color:var(--cyan-deep)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.05;letter-spacing:-.02em;margin:14px 0 4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px;line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan-deep);margin:0 0 12px;font-weight:700}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:7px}
+select,input[type=number]{width:100%;font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;outline:none}
+select:focus,input:focus{border-color:var(--cyan)}
+.area{margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .nm{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.25}
+.row .pr{color:var(--muted);font-size:12.5px;font-weight:600;display:block;margin-top:2px}
+.chk{width:24px;height:24px;flex:none;border:2px solid var(--line);border-radius:7px;background:var(--bg);display:grid;place-items:center;cursor:pointer;transition:.12s}
+.chk.on{background:var(--cyan);border-color:var(--cyan)}
+.chk svg{width:14px;height:14px;opacity:0;color:#fff}
+.chk.on svg{opacity:1}
+.stepper{display:flex;align-items:center;gap:0;flex:none;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}
+.stepper button{width:34px;height:36px;border:0;background:var(--bg);color:var(--cyan-deep);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.stepper input{width:40px;border:0;border-radius:0;text-align:center;padding:8px 0;background:var(--card)}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.seg{display:flex;gap:8px;margin-top:4px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:12px 8px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;cursor:pointer}
+.seg button.on{background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan-deep)}
+.note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+.flag{background:var(--cyan-soft);border:1px dashed var(--cyan);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--cyan-deep);margin-top:10px;font-weight:600;line-height:1.4}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(13,42,49,.1);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px))}
+.bar .inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.total{flex:1;min-width:0}
+.total .t1{font-size:12px;color:var(--muted);font-weight:600}
+.total .t2{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.cta{flex:none;border:0;background:linear-gradient(135deg,var(--cyan),var(--cyan-deep));color:#fff;font:inherit;font-weight:800;font-size:15px;padding:14px 18px;border-radius:14px;cursor:pointer;text-decoration:none;display:inline-block}
+.contacts{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.6}
+.contacts a{color:var(--cyan-deep);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13Z" fill="#fff"/></svg></div>
+    <div class="brand">CRISTAL<span>CLIN</span> · клининг</div>
+  </header>
+
+  <h1>Калькулятор стоимости уборки</h1>
+  <p class="sub">Выберите услуги — стоимость посчитается сразу. Итог ориентировочный, точную цену закрепляем в договоре.</p>
+
+  <div class="card">
+    <h2>Основная уборка</h2>
+    <label for="main">Вид уборки</label>
+    <select id="main"></select>
+    <div class="area" id="areaWrap">
+      <label for="area">Площадь помещения, м²</label>
+      <input id="area" type="number" min="1" step="1" value="40" inputmode="numeric">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Отдельные зоны</h2>
+    <div id="g-zones"></div>
+  </div>
+
+  <div class="card">
+    <h2>Техника и кухня</h2>
+    <div id="g-tech"></div>
+  </div>
+
+  <div class="card">
+    <h2>Окна, балкон, поверхности</h2>
+    <div id="g-win"></div>
+  </div>
+
+  <div class="card">
+    <h2>Химчистка мебели и ковров</h2>
+    <div id="g-chem"></div>
+  </div>
+
+  <div class="card">
+    <h2>Спецработы</h2>
+    <div id="g-spec"></div>
+  </div>
+
+  <div class="card">
+    <h2>Условия уборки</h2>
+    <label>Степень загрязнения</label>
+    <div class="seg" id="dirt">
+      <button data-v="0" class="on">Обычная</button>
+      <button data-v="0.2">Сильная (+20%)</button>
+    </div>
+    <label style="margin-top:16px">Животные в доме</label>
+    <div class="row" style="border:0;padding-top:4px">
+      <div class="nm">Количество питомцев<span class="pr">надбавка +10% за каждого к основной уборке</span></div>
+      <div class="stepper" data-step="pets">
+        <button type="button" data-d="-1">−</button>
+        <input id="pets" type="number" value="0" min="0" readonly>
+        <button type="button" data-d="1">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="contacts">
+    CRISTALCLIN · Москва и МО<br>
+    Телефон: <a href="tel:+79253781051">+7 925 378-10-51</a>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="inner">
+    <div class="total">
+      <div class="t1">Примерная стоимость</div>
+      <div class="t2" id="total">0 ₽</div>
+    </div>
+    <a class="cta" id="order" href="#">Оставить заявку</a>
+  </div>
+</div>
+
+<script>
+var PHONE="79253781051";
+// main cleaning: per m² unless fixed:true
+var MAIN=[
+  {id:"podderzh",name:"Поддерживающая уборка",price:150},
+  {id:"general",name:"Генеральная уборка",price:180},
+  {id:"general_key",name:"Генеральная уборка «под ключ»",price:450},
+  {id:"general40",name:"Генеральная уборка до 40 м² (пакет)",price:10500,fixed:true},
+  {id:"remont_key",name:"Уборка после ремонта «под ключ»",price:470},
+  {id:"arenda",name:"Уборка до / после аренды",price:320},
+  {id:"zapusch",name:"Уборка запущенных помещений",price:2000},
+  {id:"pozhar",name:"Уборка после пожара",price:750},
+  {id:"rashlam",name:"Расхламление",price:850},
+  {id:"uborka_rashlam",name:"Уборка и расхламление",price:1150},
+  {id:"ozon",name:"Озонирование",price:500},
+  {id:"none",name:"Без основной уборки (только доп. услуги)",price:0,fixed:true}
+];
+// unit: fixed | qty | m2
+var GROUPS={
+ "g-zones":[
+  {id:"kuhnya",name:"Уборка кухни",price:7000,unit:"fixed"},
+  {id:"vannaya",name:"Уборка ванной комнаты",price:3500,unit:"fixed"},
+  {id:"sanuzel",name:"Мытьё санузла",price:2500,unit:"fixed"}
+ ],
+ "g-tech":[
+  {id:"holod",name:"Мытьё холодильника",price:1200,unit:"fixed"},
+  {id:"duhovka",name:"Мытьё духовки",price:1500,unit:"fixed"},
+  {id:"svch",name:"Мытьё микроволновой печи",price:650,unit:"fixed"},
+  {id:"vytyazhka",name:"Мытьё вытяжки",price:750,unit:"fixed"},
+  {id:"plita",name:"Мытьё плиты",price:500,unit:"fixed",note:"от"},
+  {id:"garnitur_full",name:"Мойка кух. гарнитура с содержимым",price:3500,unit:"fixed"},
+  {id:"garnitur_empty",name:"Мойка кух. гарнитура (пустого)",price:2000,unit:"fixed"}
+ ],
+ "g-win":[
+  {id:"okna",name:"Мытьё окон",price:750,unit:"qty",per:"створка"},
+  {id:"balkon",name:"Мытьё балкона",price:1950,unit:"fixed",note:"от"},
+  {id:"zhaluzi",name:"Мытьё жалюзи",price:420,unit:"qty",per:"шт"},
+  {id:"lyustra",name:"Мытьё люстры",price:550,unit:"qty",per:"шт"},
+  {id:"okna_remont",name:"Мойка окон после ремонта",price:350,unit:"m2",per:"м²"},
+  {id:"glazhka",name:"Глажка одежды",price:550,unit:"qty",per:"30 мин"}
+ ],
+ "g-chem":[
+  {id:"kovry",name:"Химчистка ковролина / ковров",price:350,unit:"m2",per:"м²"},
+  {id:"divan2",name:"Химчистка дивана 2-местного",price:4500,unit:"qty",per:"шт"},
+  {id:"divan3",name:"Химчистка дивана 3-местного",price:6500,unit:"qty",per:"шт"}
+ ],
+ "g-spec":[
+  {id:"skotch",name:"Удаление прикипевшей плёнки / скотча",price:350,unit:"m2",per:"м²"},
+  {id:"epoksid",name:"Удаление эпоксидной затирки",price:1500,unit:"m2",per:"м²"},
+  {id:"nalet",name:"Удаление известкового налёта (душевая)",price:1500,unit:"qty",per:"ед"},
+  {id:"dostavka",name:"Доставка оборудования (стремянка, пылесос, пароочиститель)",price:2500,unit:"fixed"}
+ ]
+};
+var state={main:"general",area:40,dirt:0,pets:0,items:{}};
+
+function fmt(n){return n.toLocaleString("ru-RU")+" ₽";}
+function esc(s){return s;}
+
+// build main select
+var sel=document.getElementById("main");
+MAIN.forEach(function(m){
+  var o=document.createElement("option");o.value=m.id;
+  o.textContent=m.name+(m.fixed?(m.price?" — "+fmt(m.price):""):" — "+m.price+" ₽/м²");
+  sel.appendChild(o);
+});
+sel.value=state.main;
+
+var tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';
+
+function rowHTML(it){
+  var priceLabel;
+  if(it.unit==="fixed")priceLabel=fmt(it.price)+(it.note?" ("+it.note+")":"");
+  else priceLabel=fmt(it.price)+" / "+it.per;
+  var control;
+  if(it.unit==="fixed"){
+    control='<div class="chk" data-chk="'+it.id+'">'+tick+'</div>';
+  }else{
+    control='<div class="stepper" data-step="'+it.id+'"><button type="button" data-d="-1">−</button><input type="number" id="in-'+it.id+'" value="0" min="0" readonly><button type="button" data-d="1">+</button></div>';
+  }
+  return '<div class="row"><div class="nm">'+esc(it.name)+'<span class="pr">'+priceLabel+'</span></div>'+control+'</div>';
+}
+Object.keys(GROUPS).forEach(function(gid){
+  document.getElementById(gid).innerHTML=GROUPS[gid].map(rowHTML).join("");
+  GROUPS[gid].forEach(function(it){state.items[it.id]={it:it,qty:0};});
+});
+
+function mainObj(){return MAIN.filter(function(m){return m.id===state.main;})[0];}
+function toggleArea(){
+  var m=mainObj();
+  document.getElementById("areaWrap").hidden = (m.fixed===true);
+}
+
+function calc(){
+  var m=mainObj();
+  var mainSum = m.fixed ? m.price : (m.price*(state.area>0?state.area:0));
+  var mult = 1 + state.dirt + state.pets*0.1;
+  var mainAdj = Math.round(mainSum*mult);
+  var extras=0, lines=[];
+  if(mainSum>0){
+    var base=m.name+" — "+fmt(mainAdj);
+    lines.push(base);
+  }
+  Object.keys(state.items).forEach(function(id){
+    var s=state.items[id];
+    if(s.qty>0){
+      var sum=s.it.price*s.qty;
+      extras+=sum;
+      var q = s.it.unit==="fixed" ? "" : " ×"+s.qty+" "+s.it.per;
+      lines.push(s.it.name+q+" — "+fmt(sum));
+    }
+  });
+  var total=mainAdj+extras;
+  return {total:total,lines:lines};
+}
+
+function render(){
+  toggleArea();
+  var r=calc();
+  document.getElementById("total").textContent=fmt(r.total);
+  // order link
+  var txt="Здравствуйте! Заявка с сайта CRISTALCLIN.%0A%0A";
+  if(r.lines.length) txt+=r.lines.map(function(l){return "• "+l;}).join("%0A");
+  else txt+="(услуги не выбраны)";
+  txt+="%0A%0AИтого примерно: "+fmt(r.total);
+  if(state.dirt||state.pets) txt+="%0A(с учётом надбавок)";
+  txt+="%0A%0AМеня зовут: ____%0AТелефон: ____%0AАдрес/район: ____";
+  txt=txt.replace(/ /g,"%20").replace(/₽/g,"%E2%82%BD");
+  document.getElementById("order").href="https://wa.me/"+PHONE+"?text="+txt;
+}
+
+// events
+sel.addEventListener("change",function(){state.main=this.value;render();});
+document.getElementById("area").addEventListener("input",function(){state.area=parseInt(this.value||"0",10);render();});
+document.getElementById("dirt").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  this.querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on");state.dirt=parseFloat(b.dataset.v);render();
+});
+document.body.addEventListener("click",function(e){
+  var chk=e.target.closest("[data-chk]");
+  if(chk){var id=chk.dataset.chk;var s=state.items[id];s.qty=s.qty?0:1;chk.classList.toggle("on",s.qty>0);render();return;}
+  var step=e.target.closest(".stepper [data-d]");
+  if(step){
+    var box=step.closest(".stepper");var key=box.dataset.step;var d=parseInt(step.dataset.d,10);
+    if(key==="pets"){state.pets=Math.max(0,state.pets+d);document.getElementById("pets").value=state.pets;render();return;}
+    var s=state.items[key];s.qty=Math.max(0,s.qty+d);document.getElementById("in-"+key).value=s.qty;render();return;
+  }
+});
+render();
+</script>
+</body>
+</html>
